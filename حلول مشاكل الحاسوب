@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>دليلك لإصلاح مشاكل الحاسب</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        html, body { height:100%; width:100%; }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: #ffffff;
+            color: #1e293b;
+            line-height: 1.75;
+        }
+        .app-wrapper {
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #F4B400 0%, #FFC966 100%);
+            padding: 2rem 1.5rem;
+            text-align: center;
+            position: relative;
+        }
+        .hero h1 { font-size: 1.9rem; font-weight: 800; color: #1a1a1a; margin-bottom: 0.25rem; }
+        .hero p { font-size: 1rem; color: #3d3200; font-weight: 600; }
+
+        .main-container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 1.5rem 1.25rem 3rem;
+        }
+
+        /* Pages */
+        .page { display: none; animation: fadeUp 0.35s ease; }
+        .page.active { display: block; }
+        @keyframes fadeUp {
+            from { opacity:0; transform:translateY(12px); }
+            to { opacity:1; transform:translateY(0); }
+        }
+
+        /* Category Grid */
+        .cat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.25rem;
+            margin-top: 1.5rem;
+        }
+        @media (max-width: 600px) {
+            .cat-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+        }
+        .cat-card {
+            border: none;
+            border-radius: 22px;
+            padding: 1.5rem 0.75rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        .cat-card:hover, .cat-card:focus {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+        .cat-card[data-category="hardware"] { background: #E3F2FD; }
+        .cat-card[data-category="software"] { background: #EDE7F6; }
+        .cat-card[data-category="internet"] { background: #E8F5E9; }
+        .cat-card[data-category="performance"] { background: #FFF3E0; }
+        .cat-card[data-category="security"] { background: #FFEBEE; }
+        .cat-card[data-category="audio"] { background: #FCE4EC; }
+        .cat-card .icon { font-size: 2.2rem; margin-bottom: 0.5rem; display: block; }
+        .cat-card .label { font-size: 1.05rem; font-weight: 700; color: #333; }
+        .cat-card .count { font-size: 0.8rem; color: #888; margin-top: 0.2rem; }
+
+        /* Back Button */
+        .back-btn {
+            display: inline-flex; align-items: center; gap: 0.4rem;
+            background: #F4B400; color: #1a1a1a;
+            border: none; border-radius: 12px;
+            padding: 0.6rem 1.2rem;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.95rem; font-weight: 700;
+            cursor: pointer; margin-bottom: 1.25rem;
+            transition: background 0.2s;
+        }
+        .back-btn:hover { background: #e0a500; }
+
+        /* Problem List */
+        .prob-list { list-style: none; }
+        .prob-item {
+            border: 1.5px solid #e0e0e0;
+            border-radius: 14px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex; align-items: center; gap: 0.75rem;
+        }
+        .prob-item:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .prob-item[data-category="hardware"] { background: #E3F2FD; }
+        .prob-item[data-category="software"] { background: #EDE7F6; }
+        .prob-item[data-category="internet"] { background: #E8F5E9; }
+        .prob-item[data-category="performance"] { background: #FFF3E0; }
+        .prob-item[data-category="security"] { background: #FFEBEE; }
+        .prob-item[data-category="audio"] { background: #FCE4EC; }
+        .prob-num {
+            background: #F4B400;
+            color: #1a1a1a;
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+        .prob-title { font-weight: 700; font-size: 1rem; }
+
+        /* Solution Page */
+        #solPage {
+            background: #ffffff;
+        }
+        #solPage[data-category="hardware"] {
+            background: #E3F2FD;
+        }
+        #solPage[data-category="software"] {
+            background: #EDE7F6;
+        }
+        #solPage[data-category="internet"] {
+            background: #E8F5E9;
+        }
+        #solPage[data-category="performance"] {
+            background: #FFF3E0;
+        }
+        #solPage[data-category="security"] {
+            background: #FFEBEE;
+        }
+        #solPage[data-category="audio"] {
+            background: #FCE4EC;
+        }
+        .sol-title {
+            font-size: 1.4rem; font-weight: 800;
+            color: #1a1a1a; margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 3px solid #F4B400;
+        }
+        .sol-steps { list-style: none; counter-reset: step; }
+        .sol-steps li {
+            counter-increment: step;
+            position: relative;
+            padding: 0.9rem 1rem 0.9rem 0;
+            margin-right: 2.5rem;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 0.95rem;
+            line-height: 1.8;
+        }
+        .sol-steps li::before {
+            content: counter(step, arabic-indic);
+            position: absolute;
+            right: -2.5rem; top: 0.85rem;
+            background: #F4B400;
+            color: #1a1a1a;
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 0.85rem;
+        }
+        .sol-steps li:last-child { border-bottom: none; }
+
+        .section-heading {
+            font-size: 1.3rem; font-weight: 800;
+            color: #333; margin-bottom: 1rem;
+        }
+
+        /* Canva image placeholder comments styling note */
+        .img-placeholder {
+            background: #f9f5e8;
+            border: 2px dashed #F4B400;
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            color: #b8860b;
+            font-size: 0.85rem;
+            margin: 1rem 0;
+            font-weight: 600;
+        }
+    </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="https://cdn.tailwindcss.com/3.4.17" type="text/javascript"></script>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="app-wrapper">
+   <header class="hero">
+    <h1 id="heroTitle">دليلك لإصلاح مشاكل الحاسب</h1>
+    <p id="heroSub">حلول عملية وسريعة لأشهر المشاكل التقنية</p>
+   </header>
+   <div class="main-container"><!-- الصفحة الرئيسية -->
+    <div id="homePage" class="page active">
+     <div class="cat-grid" id="catGrid"></div>
+    </div><!-- صفحة قائمة المشاكل -->
+    <div id="listPage" class="page"><button class="back-btn" onclick="showHome()"><i data-lucide="arrow-right" style="width:18px;height:18px;"></i> الرئيسية</button>
+     <h2 class="section-heading" id="listHeading"></h2><!-- أضف هنا صورة من Canva: أيقونة التصنيف المناسبة -->
+     <ul class="prob-list" id="probList"></ul>
+    </div><!-- صفحة الحل -->
+    <div id="solPage" class="page"><button class="back-btn" id="solBackBtn"><i data-lucide="arrow-right" style="width:18px;height:18px;"></i> رجوع</button> <!-- أضف هنا صورة من Canva: رمز المشكلة التوضيحي -->
+     <h2 class="sol-title" id="solTitle"></h2>
+     <ol class="sol-steps" id="solSteps"></ol>
+    </div>
+   </div>
+  </div>
+  <script>
+const DATA = {
+    hardware: {
+        label: "الأجهزة", icon: "🖥️",
+        problems: [
+            { title: "الحاسب لا يعمل عند الضغط على زر التشغيل", steps: [
+                "تأكد إن سلك الكهرباء موصول بالجهاز وبالمقبس بشكل محكم.",
+                "جرّب مقبس كهرباء ثاني عشان تتأكد إن المشكلة مو من المقبس نفسه.",
+                "لو الجهاز لابتوب، وصّل الشاحن وانتظر خمس دقائق قبل ما تشغّله.",
+                "اضغط على زر التشغيل مع الاستمرار لمدة 15 ثانية، ثم اتركه وشغّل الجهاز من جديد.",
+                "لو ما اشتغل، افصل جميع الأجهزة الخارجية (فلاش، طابعة، شاشة) وجرّب مرة ثانية."
+            ]},
+            <!-- أضف هنا صورة من Canva: أيقونة شاشة زرقاء -->
+            { title: "ظهور شاشة زرقاء مفاجئة", steps: [
+                "اكتب رمز الخطأ اللي يظهر على الشاشة الزرقاء (عادة يكون أسفل الشاشة).",
+                "أعد تشغيل الجهاز، وإذا دخل على الويندوز عادي، ادخل على Windows Update وحدّث النظام.",
+                "افتح Device Manager وشوف لو فيه علامة تعجب صفراء على أي تعريف، وحدّثه.",
+                "شغّل فحص الملفات عن طريق فتح CMD كمسؤول واكتب: sfc /scannow ثم اضغط Enter.",
+                "لو المشكلة تتكرر باستمرار، ممكن يكون في عطل في الرام. جرّب تشغيل أداة Windows Memory Diagnostic."
+            ]},
+            { title: "الحاسب يصدر أصوات تنبيه عند التشغيل", steps: [
+                "أطفئ الجهاز تماماً وافصل الكهرباء عنه.",
+                "افتح غطاء الكيس (لو كمبيوتر مكتبي) وتأكد إن شرائح الرام مثبتة بشكل صحيح.",
+                "نظّف الغبار اللي على المكونات الداخلية باستخدام هواء مضغوط.",
+                "تأكد إن كرت الشاشة مركّب صح ومو مايل.",
+                "لو الأصوات مستمرة، ارجع لدليل اللوحة الأم لأن كل نمط صوت يدل على مشكلة معينة."
+            ]},
+            <!-- أضف هنا صورة من Canva: أيقونة حرارة / تبريد -->
+            { title: "ارتفاع حرارة الجهاز بشكل ملحوظ", steps: [
+                "حط الجهاز على سطح صلب ومستوي، وتجنب الأسطح الناعمة مثل السرير أو الوسادة.",
+                "نظّف فتحات التهوية من الغبار باستخدام فرشاة ناعمة أو هواء مضغوط.",
+                "افتح مدير المهام (Ctrl+Shift+Esc) وشوف لو فيه برنامج يستهلك المعالج بنسبة عالية، وأغلقه.",
+                "لو عندك لابتوب، استخدم قاعدة تبريد تحته.",
+                "تأكد إن مروحة الجهاز تشتغل بشكل طبيعي ومو متوقفة."
+            ]},
+            { title: "لوحة المفاتيح لا تستجيب أو بعض الأزرار لا تعمل", steps: [
+                "افصل لوحة المفاتيح ووصّلها مرة ثانية، أو جرّب منفذ USB ثاني.",
+                "لو لوحة مفاتيح لاسلكية، تأكد إن البطارية شغالة واستبدلها لو لازم.",
+                "ادخل على الإعدادات > سهولة الوصول > لوحة المفاتيح، وتأكد إن خاصية Sticky Keys مطفية.",
+                "اقلب اللوحة ونظّفها من أي فتات أو غبار بين الأزرار.",
+                "جرّب لوحة مفاتيح ثانية عشان تتأكد إن المشكلة من اللوحة مو من الجهاز."
+            ]}
+        ]
+    },
+    software: {
+        label: "البرامج", icon: "💿",
+        problems: [
+            { title: "برنامج يتوقف فجأة ولا يستجيب", steps: [
+                "اضغط Ctrl+Shift+Esc عشان تفتح مدير المهام.",
+                "ابحث عن البرنامج المعلّق في القائمة، اضغط عليه واختر إنهاء المهمة.",
+                "شغّل البرنامج مرة ثانية وشوف لو فيه تحديث متاح له.",
+                "لو المشكلة تتكرر، جرّب تشغيل البرنامج كمسؤول (كلك يمين > تشغيل كمسؤول).",
+                "كحل أخير، احذف البرنامج وثبّته من جديد."
+            ]},
+            <!-- أضف هنا صورة من Canva: أيقونة تحديث النظام -->
+            { title: "تحديث الويندوز يفشل باستمرار", steps: [
+                "أعد تشغيل الجهاز أول شي، لأن أحياناً التحديث يحتاج إعادة تشغيل مسبقة.",
+                "تأكد إن عندك مساحة تخزين كافية (على الأقل 10 جيجا فاضية في القرص C).",
+                "افتح الإعدادات > التحديث والأمان > استكشاف الأخطاء وإصلاحها > Windows Update.",
+                "شغّل أداة الإصلاح وانتظرها تنتهي ثم حاول تحدّث مرة ثانية.",
+                "لو ما زبط، افتح CMD كمسؤول واكتب: DISM /Online /Cleanup-Image /RestoreHealth ثم اضغط Enter."
+            ]},
+            { title: "ظهور رسالة خطأ عند فتح ملف", steps: [
+                "تأكد إن الملف ما هو تالف. جرّب تفتح ملف ثاني من نفس النوع.",
+                "تأكد إن عندك البرنامج المناسب لفتح هذا النوع من الملفات (مثلاً PDF يحتاج قارئ PDF).",
+                "اضغط كلك يمين على الملف > فتح باستخدام > واختر البرنامج الصحيح.",
+                "لو الملف محمّل من الإنترنت، حاول تحمّله مرة ثانية لأنه ممكن يكون ما نزل كامل.",
+                "حدّث البرنامج اللي تستخدمه لفتح الملف لآخر إصدار."
+            ]},
+            { title: "البرنامج يرفض التثبيت", steps: [
+                "تأكد إن الجهاز يتوافق مع متطلبات البرنامج (نظام التشغيل، المعالج، الرام).",
+                "شغّل ملف التثبيت كمسؤول (كلك يمين > تشغيل كمسؤول).",
+                "عطّل مضاد الفيروسات مؤقتاً لأنه أحياناً يمنع التثبيت بالغلط.",
+                "تأكد إن عندك مساحة كافية على القرص الصلب.",
+                "لو البرنامج محمّل من الإنترنت، جرّب تحمّله من الموقع الرسمي مباشرة."
+            ]},
+            { title: "النظام يطلب تفعيل الويندوز", steps: [
+                "ادخل على الإعدادات > التحديث والأمان > التفعيل وشوف حالة التفعيل.",
+                "لو عندك مفتاح تفعيل، اضغط على تغيير مفتاح المنتج وادخله.",
+                "تأكد إن الجهاز متصل بالإنترنت لأن التفعيل يحتاج اتصال.",
+                "لو كان الويندوز مفعّل قبل وتغيّر الوضع فجأة، جرّب أداة استكشاف أخطاء التفعيل.",
+                "لو ما عندك مفتاح، تواصل مع الجهة اللي اشتريت منها الجهاز أو النظام."
+            ]}
+        ]
+    },
+    internet: {
+        label: "الإنترنت", icon: "🌐",
+        problems: [
+            { title: "بطء سرعة الإنترنت", steps: [
+                "أعد تشغيل الراوتر: افصل الكهرباء عنه، انتظر 30 ثانية، ثم وصّله.",
+                "قرّب جهازك من الراوتر لو كنت على واي فاي، لأن البعد يأثر على السرعة.",
+                "افتح مدير المهام وشوف لو فيه برنامج يستهلك الإنترنت في الخلفية.",
+                "جرّب وصّل كيبل إيثرنت مباشرة بالراوتر عشان تشوف لو المشكلة من الواي فاي.",
+                "تواصل مع مزود الخدمة لو السرعة أقل من المتفق عليه بشكل كبير."
+            ]},
+            { title: "صفحات الإنترنت لا تفتح رغم وجود اتصال", steps: [
+                "جرّب تفتح أكثر من موقع، لأن ممكن يكون موقع واحد بس فيه مشكلة.",
+                "امسح ذاكرة المتصفح المؤقتة: ادخل على إعدادات المتصفح > الخصوصية > مسح بيانات التصفح.",
+                "غيّر خادم DNS: ادخل على إعدادات الشبكة واستخدم DNS جوجل (8.8.8.8 و 8.8.4.4).",
+                "عطّل أي إضافة VPN أو بروكسي لو مفعّلة.",
+                "افتح CMD واكتب: ipconfig /flushdns ثم اضغط Enter عشان تنظف ذاكرة DNS."
+            ]},
+            { title: "الواي فاي ينقطع باستمرار", steps: [
+                "تأكد إن تعريف كرت الشبكة اللاسلكية محدّث. ادخل على Device Manager > Network Adapters وحدّثه.",
+                "ادخل على إعدادات الطاقة وعطّل خيار السماح للكمبيوتر بإيقاف هذا الجهاز لتوفير الطاقة.",
+                "انسَ شبكة الواي فاي من الجهاز وأعد الاتصال بها من جديد مع إدخال كلمة المرور.",
+                "غيّر قناة البث في إعدادات الراوتر لو فيه شبكات كثيرة حولك تسبب تداخل.",
+                "لو المشكلة مستمرة، جرّب استخدام محول واي فاي خارجي USB."
+            ]},
+            { title: "عدم اتصال الإنترنت في شبكة عامة (مطار، فندق، مقهى)", steps: [
+                "افتح المتصفح واكتب في شريط العنوان أي موقع عادي مثل google.com ثم اضغط Enter.",
+                "في الغالب راح يتم تحويلك تلقائياً لصفحة تسجيل دخول الشبكة العامة (Captive Portal).",
+                "لو ما ظهرت الصفحة، جرّب تكتب في شريط العنوان: 192.168.1.1 أو neverssl.com لأن هالمواقع تفرض التحويل.",
+                "لما تظهر صفحة تسجيل الدخول، ادخل البيانات المطلوبة (اسم المستخدم أو رقم الغرفة أو كلمة المرور اللي أعطوك إياها).",
+                "اضغط على زر الاتصال أو القبول، وانتظر لين يتفعل الإنترنت. لو ما اشتغل، جرّب تنسى الشبكة وتتصل فيها من جديد."
+            ]},
+            { title: "لا يمكن الاتصال بشبكة واي فاي معينة", steps: [
+                "تأكد إنك تدخل كلمة المرور بشكل صحيح، وانتبه لحالة الأحرف (كبيرة وصغيرة).",
+                "انسَ الشبكة من جهازك: ادخل على إعدادات الواي فاي > الشبكة > نسيان.",
+                "أعد الاتصال بالشبكة من جديد وادخل كلمة المرور.",
+                "أعد تشغيل الراوتر والجهاز.",
+                "لو ما زبط، تأكد إن الراوتر ما وصل للحد الأقصى من الأجهزة المتصلة."
+            ]}
+        ]
+    },
+    performance: {
+        label: "الأداء", icon: "⚡",
+        problems: [
+            <!-- أضف هنا صورة من Canva: أيقونة سرعة / أداء -->
+            { title: "الجهاز بطيء جداً عند التشغيل", steps: [
+                "افتح مدير المهام (Ctrl+Shift+Esc) وروح لتبويب بدء التشغيل.",
+                "عطّل البرامج اللي ما تحتاجها تشتغل مع بداية تشغيل الجهاز.",
+                "تأكد إن القرص الصلب ما هو ممتلئ. خلّي على الأقل 15% فاضي.",
+                "لو جهازك يستخدم هارد HDD، الترقية لـ SSD راح تفرق معك كثير في سرعة التشغيل.",
+                "حدّث الويندوز لأن التحديثات أحياناً تحسّن الأداء."
+            ]},
+            { title: "الجهاز يتجمد أثناء الاستخدام", steps: [
+                "انتظر دقيقة أو دقيقتين لأن الجهاز ممكن يكون يعالج شي ثقيل.",
+                "لو ما رجع، اضغط Ctrl+Shift+Esc وحاول تقفل البرنامج اللي يستهلك موارد كثيرة.",
+                "لو الجهاز ما يستجيب نهائياً، اضغط زر التشغيل مع الاستمرار لحد ما ينطفي.",
+                "بعد ما يشتغل، شغّل فحص القرص الصلب: افتح CMD كمسؤول واكتب chkdsk /f ثم أعد التشغيل.",
+                "لو التجمد يتكرر، افحص درجة حرارة المعالج لأن ارتفاع الحرارة يسبب تجمد."
+            ]},
+            { title: "مساحة التخزين ممتلئة بدون سبب واضح", steps: [
+                "افتح الإعدادات > النظام > التخزين عشان تشوف وش اللي ياخذ مساحة.",
+                "فعّل خاصية مستشعر التخزين (Storage Sense) عشان يحذف الملفات المؤقتة تلقائياً.",
+                "افتح سلة المحذوفات وفرّغها.",
+                "ادخل على مجلد التنزيلات واحذف الملفات اللي ما تحتاجها.",
+                "امسح الملفات المؤقتة: اضغط Win+R واكتب %temp% ثم احذف كل شي داخل المجلد."
+            ]},
+            { title: "البرامج تأخذ وقت طويل في الفتح", steps: [
+                "أغلق البرامج اللي ما تستخدمها لأنها تستهلك من موارد الجهاز.",
+                "تأكد إن الرام كافية. لو أقل من 8 جيجا وتستخدم برامج ثقيلة، فكّر في ترقية الرام.",
+                "شغّل فحص الفيروسات لأن البرامج الخبيثة تبطئ الجهاز بشكل ملحوظ.",
+                "ألغِ تثبيت البرامج اللي ما تحتاجها عشان تخفف الحمل على النظام.",
+                "أعد تشغيل الجهاز بشكل منتظم ولا تخليه شغال لأيام بدون إعادة تشغيل."
+            ]}
+        ]
+    },
+    security: {
+        label: "الأمان", icon: "🔒",
+        problems: [
+            { title: "ظهور إعلانات منبثقة مزعجة باستمرار", steps: [
+                "افتح المتصفح وادخل على الإعدادات > الخصوصية والأمان > إعدادات الموقع > النوافذ المنبثقة.",
+                "تأكد إن خيار حظر النوافذ المنبثقة مفعّل.",
+                "ادخل على قائمة الإضافات في المتصفح واحذف أي إضافة ما تعرفها أو ما ثبّتها بنفسك.",
+                "شغّل فحص كامل بمضاد الفيروسات لأن الإعلانات ممكن تكون بسبب برنامج خبيث.",
+                "لو المشكلة مستمرة، أعد تعيين إعدادات المتصفح للوضع الافتراضي."
+            ]},
+            <!-- أضف هنا صورة من Canva: أيقونة حماية / درع -->
+            { title: "الاشتباه بوجود فيروس على الجهاز", steps: [
+                "افصل الجهاز عن الإنترنت فوراً عشان تمنع الفيروس من إرسال بيانات أو الانتشار.",
+                "شغّل Windows Defender أو أي مضاد فيروسات عندك واعمل فحص كامل (Full Scan).",
+                "احذف أي ملف أو برنامج يكتشفه الفحص.",
+                "غيّر كلمات المرور لحساباتك المهمة (الإيميل، البنك) من جهاز ثاني نظيف.",
+                "حدّث مضاد الفيروسات والنظام عشان تسد أي ثغرات أمنية."
+            ]},
+            { title: "نسيان كلمة مرور الحاسب", steps: [
+                "لو حسابك مرتبط بحساب مايكروسوفت، اضغط على نسيت كلمة المرور في شاشة الدخول.",
+                "راح يطلب منك تتحقق عن طريق الإيميل أو رقم الجوال المرتبط بالحساب.",
+                "ادخل رمز التحقق وعيّن كلمة مرور جديدة.",
+                "لو حسابك محلي (مو مايكروسوفت)، استخدم أسئلة الأمان اللي سجّلتها وقت إنشاء الحساب.",
+                "كنصيحة للمستقبل، فعّل خيار PIN أو بصمة الوجه من إعدادات تسجيل الدخول."
+            ]},
+            { title: "تلقي رسائل بريد إلكتروني مشبوهة", steps: [
+                "لا تضغط على أي رابط أو مرفق في الرسالة المشبوهة نهائياً.",
+                "تحقق من عنوان المرسل بعناية. الرسائل الاحتيالية عادة تستخدم عناوين مشابهة للأصلية لكن فيها اختلاف بسيط.",
+                "لو الرسالة تطلب معلومات شخصية أو مالية، تجاهلها تماماً لأن الجهات الرسمية ما تطلب هالأشياء بالإيميل.",
+                "بلّغ عن الرسالة كرسالة احتيالية (Spam/Phishing) في بريدك الإلكتروني.",
+                "فعّل خاصية التحقق بخطوتين على حساب بريدك الإلكتروني عشان تحمي نفسك."
+            ]}
+        ]
+    },
+    audio: {
+        label: "الصوت", icon: "🔊",
+        problems: [
+            { title: "لا يوجد صوت في الجهاز", steps: [
+                "تأكد إن الصوت مو على الصامت. اضغط على أيقونة الصوت في شريط المهام وارفع مستوى الصوت.",
+                "لو تستخدم سماعات خارجية، تأكد إنها موصولة بشكل صحيح بالمنفذ المناسب.",
+                "اضغط كلك يمين على أيقونة الصوت > فتح إعدادات الصوت > تأكد إن جهاز الإخراج الصحيح محدد.",
+                "حدّث تعريف كرت الصوت: ادخل على Device Manager > Sound controllers > تحديث التعريف.",
+                "شغّل أداة استكشاف أخطاء الصوت: الإعدادات > النظام > الصوت > استكشاف الأخطاء وإصلاحها."
+            ]},
+            <!-- أضف هنا صورة من Canva: أيقونة ميكروفون -->
+            { title: "المايكروفون لا يعمل", steps: [
+                "تأكد إن المايكروفون مو في وضع الكتم. بعض السماعات فيها زر كتم خاص.",
+                "ادخل على الإعدادات > الخصوصية > المايكروفون وتأكد إن الوصول مسموح للتطبيقات.",
+                "اضغط كلك يمين على أيقونة الصوت > الأصوات > تبويب تسجيل > تأكد إن المايكروفون الصح محدد كافتراضي.",
+                "جرّب المايكروفون في برنامج ثاني عشان تعرف لو المشكلة من برنامج معين.",
+                "لو مايكروفون خارجي، جرّب منفذ USB أو جاك ثاني."
+            ]},
+            { title: "صوت طقطقة أو تشويش من السماعات", steps: [
+                "تأكد إن سلك السماعات سليم ومو مقطوع أو مثني بشكل حاد.",
+                "جرّب السماعات على جهاز ثاني عشان تتأكد إن المشكلة مو من السماعات نفسها.",
+                "ادخل على إعدادات الصوت المتقدمة وغيّر جودة الصوت إلى 16 bit, 44100 Hz.",
+                "عطّل أي تحسينات صوتية (Enhancements) في خصائص جهاز الإخراج.",
+                "حدّث تعريف كرت الصوت لأن تعريف قديم ممكن يسبب مشاكل."
+            ]},
+            { title: "الصوت يعمل في السماعات لكن مو في البرنامج", steps: [
+                "افتح خالط الصوت (Volume Mixer): كلك يمين على أيقونة الصوت > فتح خالط الصوت.",
+                "تأكد إن مستوى صوت البرنامج المحدد مو منخفض أو على الصامت.",
+                "ادخل على إعدادات الصوت داخل البرنامج نفسه وتأكد إن جهاز الإخراج الصحيح محدد.",
+                "أغلق البرنامج وافتحه من جديد لأن أحياناً الصوت يعلّق.",
+                "لو المشكلة في متصفح، تأكد إن التبويب مو في وضع الكتم (اضغط كلك يمين على التبويب > إلغاء كتم الصوت)."
+            ]}
+        ]
+    }
+};
+
+let currentCat = null;
+
+function showHome() {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('homePage').classList.add('active');
+    currentCat = null;
+}
+
+function showCategory(catKey) {
+    currentCat = catKey;
+    const cat = DATA[catKey];
+    document.getElementById('listHeading').textContent = cat.label;
+    const list = document.getElementById('probList');
+    list.innerHTML = '';
+    cat.problems.forEach((prob, i) => {
+        const li = document.createElement('li');
+        li.className = 'prob-item';
+        li.setAttribute('data-category', catKey);
+        li.onclick = () => showSolution(catKey, i);
+        li.innerHTML = `<span class="prob-num">${i + 1}</span><span class="prob-title">${prob.title}</span>`;
+        list.appendChild(li);
+    });
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('listPage').classList.add('active');
+    lucide.createIcons();
+}
+
+function showSolution(catKey, idx) {
+    const prob = DATA[catKey].problems[idx];
+    document.getElementById('solTitle').textContent = prob.title;
+    document.getElementById('solPage').setAttribute('data-category', catKey);
+    const stepsEl = document.getElementById('solSteps');
+    stepsEl.innerHTML = '';
+    prob.steps.forEach(s => {
+        const li = document.createElement('li');
+        li.textContent = s;
+        stepsEl.appendChild(li);
+    });
+    document.getElementById('solBackBtn').onclick = () => showCategory(catKey);
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('solPage').classList.add('active');
+    lucide.createIcons();
+}
+
+function buildCategoryGrid() {
+    const grid = document.getElementById('catGrid');
+    grid.innerHTML = '';
+    const catKeys = Object.keys(DATA);
+    catKeys.forEach(key => {
+        const cat = DATA[key];
+        const div = document.createElement('div');
+        div.className = 'cat-card';
+        div.setAttribute('data-category', key);
+        div.tabIndex = 0;
+        div.onclick = () => showCategory(key);
+        div.onkeydown = (e) => { if(e.key==='Enter') showCategory(key); };
+        div.innerHTML = `
+            <span class="icon">${cat.icon}</span>
+            <span class="label">${cat.label}</span>
+            <span class="count">${cat.problems.length} مشاكل</span>
+        `;
+        grid.appendChild(div);
+    });
+}
+
+// Element SDK
+const defaultConfig = {
+    site_title: 'دليلك لإصلاح مشاكل الحاسب',
+    site_subtitle: 'حلول عملية وسريعة لأشهر المشاكل التقنية',
+    background_color: '#ffffff',
+    accent_color: '#F4B400',
+    text_color: '#1e293b',
+    card_bg_color: '#fafafa',
+    card_border_color: '#eeeeee',
+    font_family: 'Cairo',
+    font_size: 16
+};
+
+function applyConfig(config) {
+    const t = (k) => config[k] || defaultConfig[k];
+    document.getElementById('heroTitle').textContent = t('site_title');
+    document.getElementById('heroSub').textContent = t('site_subtitle');
+
+    const wrapper = document.querySelector('.app-wrapper');
+    wrapper.style.background = t('background_color');
+    wrapper.style.color = t('text_color');
+    wrapper.style.fontFamily = `${t('font_family')}, Cairo, sans-serif`;
+
+    const baseSize = t('font_size');
+    document.querySelector('.hero h1').style.fontSize = `${baseSize * 1.9 / 16}rem`;
+    document.querySelector('.hero p').style.fontSize = `${baseSize / 16}rem`;
+
+    const hero = document.querySelector('.hero');
+    hero.style.background = `linear-gradient(135deg, ${t('accent_color')} 0%, ${t('accent_color')}99 100%)`;
+
+    document.querySelectorAll('.cat-card').forEach(c => {
+        c.style.background = t('card_bg_color');
+        c.style.borderColor = t('card_border_color');
+    });
+    document.querySelectorAll('.prob-num').forEach(n => {
+        n.style.background = t('accent_color');
+    });
+    document.querySelectorAll('.back-btn').forEach(b => {
+        b.style.background = t('accent_color');
+    });
+    document.querySelectorAll('.sol-title').forEach(s => {
+        s.style.borderBottomColor = t('accent_color');
+    });
+}
+
+if (window.elementSdk) {
+    window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => { applyConfig(config); },
+        mapToCapabilities: (config) => ({
+            recolorables: [
+                { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+                { get: () => config.card_bg_color || defaultConfig.card_bg_color, set: (v) => { config.card_bg_color = v; window.elementSdk.setConfig({ card_bg_color: v }); } },
+                { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+                { get: () => config.accent_color || defaultConfig.accent_color, set: (v) => { config.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); } },
+                { get: () => config.card_border_color || defaultConfig.card_border_color, set: (v) => { config.card_border_color = v; window.elementSdk.setConfig({ card_border_color: v }); } }
+            ],
+            borderables: [],
+            fontEditable: { get: () => config.font_family || defaultConfig.font_family, set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); } },
+            fontSizeable: { get: () => config.font_size || defaultConfig.font_size, set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); } }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+            ['site_title', config.site_title || defaultConfig.site_title],
+            ['site_subtitle', config.site_subtitle || defaultConfig.site_subtitle]
+        ])
+    });
+}
+
+buildCategoryGrid();
+applyConfig(defaultConfig);
+lucide.createIcons();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9fb34b40c67cf9fc',t:'MTc3ODY5MjQwOC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
